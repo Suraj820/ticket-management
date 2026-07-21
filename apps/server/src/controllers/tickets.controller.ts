@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import xss from 'xss';
 import { prisma, auth } from '../lib/auth';
+import { sendEmail } from '../lib/email';
 
 export const getTickets = async (req: Request, res: Response) => {
   try {
@@ -254,6 +255,20 @@ export const addTicketMessage = async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Message body cannot be empty' });
     }
 
+    const ticket = await prisma.ticket.findUnique({
+      where: { id: id as string },
+      include: {
+        customer: true,
+        messages: {
+          orderBy: { createdAt: 'asc' }
+        }
+      }
+    });
+
+    if (!ticket) {
+      return res.status(404).json({ error: 'Ticket not found' });
+    }
+
     const message = await prisma.ticketMessage.create({
       data: {
         ticketId: id as string,
@@ -262,6 +277,17 @@ export const addTicketMessage = async (req: Request, res: Response) => {
         senderId: session.user.id
       }
     });
+
+    // Send email reply to customer asynchronously
+    if (ticket.customer?.email) {
+      const inReplyTo = ticket.messages[0]?.messageId || undefined;
+      sendEmail(
+        ticket.customer.email,
+        `Re: ${ticket.subject}`,
+        `<p>${bodyText.replace(/\n/g, '<br>')}</p>`,
+        inReplyTo
+      ).catch(err => console.error('[Email Reply] Failed to send email to customer:', err));
+    }
 
     res.status(201).json(message);
   } catch (error) {

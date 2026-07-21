@@ -56,34 +56,34 @@ export default function Login() {
   if (isPending) return null;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-950 p-4 font-sans text-zinc-100">
+    <div className="min-h-screen flex items-center justify-center bg-background p-4 font-sans text-foreground relative overflow-hidden transition-colors">
       {/* Background gradients */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[40%] -left-[20%] w-[70%] h-[70%] rounded-full bg-indigo-600/20 blur-[120px]"></div>
-        <div className="absolute -bottom-[40%] -right-[20%] w-[70%] h-[70%] rounded-full bg-violet-600/20 blur-[120px]"></div>
+        <div className="absolute -top-[30%] -left-[10%] w-[60%] h-[60%] rounded-full bg-primary/10 blur-[130px] animate-pulse-slow"></div>
+        <div className="absolute -bottom-[30%] -right-[10%] w-[60%] h-[60%] rounded-full bg-violet-600/10 blur-[130px] animate-pulse-slow" style={{ animationDelay: '2s' }}></div>
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
         className="w-full max-w-md relative z-10"
       >
-        <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800/50 p-8 rounded-3xl shadow-2xl">
-          <div className="flex justify-center mb-8">
-            <div className="bg-indigo-500/10 p-3 rounded-2xl border border-indigo-500/20">
-              <Ticket className="w-8 h-8 text-indigo-400" />
+        <div className="glass-card p-8 rounded-3xl shadow-2xl">
+          <div className="flex justify-center mb-6">
+            <div className="bg-primary/10 p-3.5 rounded-2xl border border-primary/20 shadow-inner">
+              <Ticket className="w-8 h-8 text-primary" />
             </div>
           </div>
 
-          <h1 className="text-3xl font-bold text-center text-white mb-2 tracking-tight">Welcome back</h1>
-          <p className="text-zinc-400 text-center mb-8">Sign in to manage your tickets</p>
+          <h1 className="text-3xl font-extrabold text-center text-foreground mb-2 tracking-tight">Welcome back</h1>
+          <p className="text-muted-foreground text-center mb-8 text-sm">Sign in to manage your tickets</p>
 
           {error && (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl mb-6 text-sm text-center"
+              className="bg-destructive/10 border border-destructive/20 text-destructive p-3.5 rounded-xl mb-6 text-sm text-center font-medium"
             >
               {error}
             </motion.div>
@@ -96,16 +96,16 @@ export default function Login() {
                     name="email"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="text-sm font-medium text-zinc-300 ml-1">Email address</FormLabel>
+                            <FormLabel className="text-sm font-semibold text-foreground/80 ml-1">Email address</FormLabel>
                             <FormControl>
                                 <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500 group-focus-within:text-indigo-400 transition-colors">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
                                         <Mail className="h-5 w-5" />
                                     </div>
-                                    <Input {...field} className="pl-11" placeholder="admin@example.com" />
+                                    <Input {...field} className="pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-primary focus:border-primary placeholder:text-muted-foreground/50 text-foreground transition-all" placeholder="admin@example.com" />
                                 </div>
                             </FormControl>
-                            <FormMessage className="text-xs text-red-400 ml-1" />
+                            <FormMessage className="text-xs text-destructive ml-1 mt-1 font-medium" />
                         </FormItem>
                     )}
                 />
@@ -114,16 +114,16 @@ export default function Login() {
                     name="password"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="text-sm font-medium text-zinc-300 ml-1">Password</FormLabel>
+                            <FormLabel className="text-sm font-semibold text-foreground/80 ml-1">Password</FormLabel>
                             <FormControl>
                                 <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500 group-focus-within:text-indigo-400 transition-colors">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
                                         <Lock className="h-5 w-5" />
                                     </div>
-                                    <Input {...field} type="password" className="pl-11" placeholder="••••••••" />
+                                    <Input {...field} type="password" className="pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-primary focus:border-primary placeholder:text-muted-foreground/50 text-foreground transition-all" placeholder="••••••••" />
                                 </div>
                             </FormControl>
-                            <FormMessage className="text-xs text-red-400 ml-1" />
+                            <FormMessage className="text-xs text-destructive ml-1 mt-1 font-medium" />
                         </FormItem>
                     )}
                 />
@@ -131,7 +131,7 @@ export default function Login() {
                 <Button
                   type="submit"
                   disabled={form.formState.isSubmitting}
-                  className="w-full flex items-center justify-center py-6 mt-2"
+                  className="w-full flex items-center justify-center py-6 mt-4 bg-primary text-primary-foreground hover:bg-primary/95 transition-all font-semibold rounded-xl shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 cursor-pointer text-base"
                 >
                   {form.formState.isSubmitting ? (
                     <Loader2 className="w-5 h-5 animate-spin" />

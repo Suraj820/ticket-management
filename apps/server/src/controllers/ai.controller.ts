@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { generateText } from 'ai';
 import { google } from '@ai-sdk/google';
+import { auth } from '../lib/auth';
 
 export const polishText = async (req: Request, res: Response) => {
   try {
@@ -10,12 +11,15 @@ export const polishText = async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Text is required' });
     }
 
+    const session = await auth.api.getSession({ headers: req.headers as HeadersInit });
+    const agentName = session?.user?.name || "Support Agent";
+
     const { text: polishedText } = await generateText({
-      model: google('gemini-2.5-flash'),
+      model: google('gemini-flash-latest'),
       prompt: `You are an expert customer support agent. Polish the following draft reply to a customer. 
 Make it professional, polite, empathetic, and clear. Fix any grammar and spelling mistakes. 
 Ensure the reply is properly formatted with paragraphs and spacing.
-Sign the email with exactly: "Chandan Mahato" (do not add any other placeholder names).
+Sign the email with exactly: "${agentName}" (do not add any other placeholder names).
 Do not hallucinate or add any new information not present in the draft. 
 Return ONLY the polished text without any quotes or preamble.\n\nDraft:\n${text}`,
     });
@@ -40,7 +44,7 @@ export const summarizeTicket = async (req: Request, res: Response) => {
     ).join('\n\n');
 
     const { text: summary } = await generateText({
-      model: google('gemini-2.5-flash'),
+      model: google('gemini-flash-latest'),
       prompt: `You are an expert customer support assistant. Please summarize the following support ticket and conversation thread. Provide a concise summary of the customer's problem and the current status of the resolution. Keep it short (2-4 sentences max).\n\nSubject: ${subject}\n\nThread:\n${formattedThread}`,
     });
 

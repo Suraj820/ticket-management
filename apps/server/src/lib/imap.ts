@@ -10,6 +10,8 @@ export const startImapListener = async () => {
     return;
   }
 
+  const TEST_EMAIL = 'king007suraj@gmail.com';
+
   const client = new ImapFlow({
     host: 'imap.gmail.com',
     port: 993,
@@ -25,8 +27,8 @@ export const startImapListener = async () => {
     let lock;
     try {
       lock = await client.getMailboxLock('INBOX');
-      // Search for unseen messages
-      const list = await client.search({ seen: false });
+      // Search for unseen messages from the test email address (speed optimization)
+      const list = await client.search({ seen: false, from: TEST_EMAIL });
       if (list && list.length > 0) {
         for (const seq of list) {
           try {
@@ -41,8 +43,8 @@ export const startImapListener = async () => {
               const bodyHtml = parsed.html || '';
               const messageId = parsed.messageId || `msg-${Date.now()}`;
 
-              // Testing Filter: Only process emails from chandan43rs@gmail.com
-              if (fromAddress.toLowerCase() !== 'chandan43rs@gmail.com') {
+              // Testing Filter: Only process emails from our test address
+              if (fromAddress.toLowerCase() !== TEST_EMAIL) {
                 console.log(`[IMAP] Ignoring email from ${fromAddress} (Not the test email)`);
                 await client.messageFlagsAdd(seq, ['\\Seen']);
                 continue;

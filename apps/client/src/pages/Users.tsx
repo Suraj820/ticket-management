@@ -6,12 +6,13 @@ import { useSession, authClient } from '../lib/auth.client';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { Plus, X, Loader2, Pencil, Trash2, LogOut, Ticket, LayoutDashboard, LayoutPanelLeft, Users as UsersIcon, User as UserIcon } from 'lucide-react';
+import { Plus, X, Loader2, Pencil, Trash2 } from 'lucide-react';
 import { signOut } from '../lib/auth.client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import Navbar from '../components/Navbar';
 
 interface User {
   id: string;
@@ -181,29 +182,29 @@ export default function Users() {
 
   if (isSessionPending || isUsersPending) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-white p-12">
+      <div className="min-h-screen bg-background text-foreground p-12">
         <div className="flex justify-between items-center mb-8">
-          <div className="h-9 w-32 bg-zinc-800 animate-pulse rounded-md"></div>
-          <div className="h-10 w-36 bg-zinc-800 animate-pulse rounded-xl"></div>
+          <div className="h-9 w-32 bg-muted animate-pulse rounded-md"></div>
+          <div className="h-10 w-36 bg-muted animate-pulse rounded-xl"></div>
         </div>
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-zinc-800">
-              <th className="p-4"><div className="h-5 w-24 bg-zinc-800 animate-pulse rounded"></div></th>
-              <th className="p-4"><div className="h-5 w-32 bg-zinc-800 animate-pulse rounded"></div></th>
-              <th className="p-4"><div className="h-5 w-16 bg-zinc-800 animate-pulse rounded"></div></th>
-              <th className="p-4"><div className="h-5 w-24 bg-zinc-800 animate-pulse rounded"></div></th>
-              <th className="p-4"><div className="h-5 w-10 bg-zinc-800 animate-pulse rounded"></div></th>
+            <tr className="border-b border-border">
+              <th className="p-4"><div className="h-5 w-24 bg-muted animate-pulse rounded"></div></th>
+              <th className="p-4"><div className="h-5 w-32 bg-muted animate-pulse rounded"></div></th>
+              <th className="p-4"><div className="h-5 w-16 bg-muted animate-pulse rounded"></div></th>
+              <th className="p-4"><div className="h-5 w-24 bg-muted animate-pulse rounded"></div></th>
+              <th className="p-4"><div className="h-5 w-10 bg-muted animate-pulse rounded"></div></th>
             </tr>
           </thead>
           <tbody>
             {[...Array(5)].map((_, i) => (
-              <tr key={i} className="border-b border-zinc-800/50">
-                <td className="p-4"><div className="h-4 w-3/4 bg-zinc-800/60 animate-pulse rounded"></div></td>
-                <td className="p-4"><div className="h-4 w-full bg-zinc-800/60 animate-pulse rounded"></div></td>
-                <td className="p-4"><div className="h-4 w-1/2 bg-zinc-800/60 animate-pulse rounded"></div></td>
-                <td className="p-4"><div className="h-4 w-2/3 bg-zinc-800/60 animate-pulse rounded"></div></td>
-                <td className="p-4"><div className="h-4 w-6 bg-zinc-800/60 animate-pulse rounded"></div></td>
+              <tr key={i} className="border-b border-border/60">
+                <td className="p-4"><div className="h-4 w-3/4 bg-muted/65 animate-pulse rounded"></div></td>
+                <td className="p-4"><div className="h-4 w-full bg-muted/65 animate-pulse rounded"></div></td>
+                <td className="p-4"><div className="h-4 w-1/2 bg-muted/65 animate-pulse rounded"></div></td>
+                <td className="p-4"><div className="h-4 w-2/3 bg-muted/65 animate-pulse rounded"></div></td>
+                <td className="p-4"><div className="h-4 w-6 bg-muted/65 animate-pulse rounded"></div></td>
               </tr>
             ))}
           </tbody>
@@ -213,336 +214,277 @@ export default function Users() {
   }
 
   if (error) {
-    return <div className="min-h-screen flex items-center justify-center text-red-500">Error loading users</div>;
+    return <div className="min-h-screen flex items-center justify-center text-destructive">Error loading users</div>;
   }
 
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/login');
-  };
-
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans selection:bg-indigo-500/30">
-      {/* Navigation Bar */}
-      <nav className="sticky top-0 z-50 bg-zinc-900/80 backdrop-blur-lg border-b border-zinc-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-8">
-              <div className="flex items-center gap-3">
-                <div className="bg-indigo-500 p-2 rounded-xl">
-                  <Ticket className="w-5 h-5 text-white" />
-                </div>
-                <span className="font-bold text-xl tracking-tight text-white hidden sm:block">
-                  {(session?.user as any)?.role === 'admin' ? 'Helpdesk' : 'TicketMaster'}
-                </span>
-              </div>
-              
-              <div className="hidden sm:flex items-center gap-6 border-l border-zinc-800 pl-8">
-                <button
-                  onClick={() => navigate('/')}
-                  className="flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer"
-                >
-                  <LayoutPanelLeft className="w-4 h-4" />
-                  <span>Dashboard</span>
-                </button>
-
-                <button
-                  onClick={() => navigate('/tickets')}
-                  className="flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer"
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span>Tickets</span>
-                </button>
-
-                {(session?.user as any)?.role === 'admin' && (
-                  <button
-                    onClick={() => navigate('/users')}
-                    className="flex items-center gap-2 text-sm font-medium text-white transition-colors cursor-pointer"
-                  >
-                    <UsersIcon className="w-4 h-4" />
-                    <span>Users</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-6">
-              <div className="hidden md:flex items-center gap-2 text-zinc-400 bg-zinc-800/50 px-4 py-1.5 rounded-full border border-zinc-700/50">
-                <UserIcon className="w-4 h-4 text-indigo-400" />
-                <span className="text-sm font-medium">{session?.user?.name || session?.user?.email}</span>
-              </div>
-              
-              <button
-                onClick={handleSignOut}
-                className="flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white bg-zinc-800/30 hover:bg-zinc-800 px-4 py-2 rounded-xl transition-all border border-transparent hover:border-zinc-700"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden sm:block">Sign Out</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary/20 transition-colors">
+      <Navbar />
 
       {/* Main Content Dashboard */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold">Users Management</h1>
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight">Users Management</h1>
+            <p className="text-muted-foreground text-sm mt-1">Manage system administrators and support agents.</p>
+          </div>
           <button
             onClick={handleCreateClick}
             data-testid="create-user-btn"
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium transition-colors cursor-pointer shadow-lg shadow-indigo-900/20"
+            className="flex items-center gap-2 bg-primary hover:bg-primary/95 text-primary-foreground px-5 py-2.5 rounded-xl font-semibold transition-all cursor-pointer shadow-sm shadow-primary/10"
           >
             <Plus className="w-5 h-5" />
             Create User
           </button>
         </div>
         
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-zinc-800 bg-zinc-900/50">
-              <th className="p-5 font-medium text-zinc-400">Name</th>
-              <th className="p-5 font-medium text-zinc-400">Email</th>
-              <th className="p-5 font-medium text-zinc-400">Role</th>
-              <th className="p-5 font-medium text-zinc-400">Created At</th>
-              <th className="p-5 font-medium text-zinc-400 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users?.map((user) => (
-              <tr key={user.id} className="border-b border-zinc-800/50 hover:bg-zinc-800/20 transition-colors group">
-                <td className="p-5 font-medium">{user.name}</td>
-                <td className="p-5 text-zinc-300">{user.email}</td>
-                <td className="p-5">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${user.role === 'admin' ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/20' : 'bg-zinc-800 text-zinc-300 border border-zinc-700'}`}>
-                    {user.role || 'N/A'}
-                  </span>
-                </td>
-                <td className="p-5 text-zinc-400">{new Date(user.createdAt).toLocaleDateString()}</td>
-                <td className="p-5 text-right flex justify-end gap-2">
-                  <button
-                    onClick={() => handleEditClick(user)}
-                    className="p-2 text-zinc-500 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-lg transition-colors cursor-pointer"
-                    aria-label={`Edit ${user.name}`}
-                    data-testid={`edit-btn-${user.id}`}
+        <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-border bg-muted/40 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <th className="p-5 font-bold">Name</th>
+                  <th className="p-5 font-bold">Email</th>
+                  <th className="p-5 font-bold">Role</th>
+                  <th className="p-5 font-bold">Created At</th>
+                  <th className="p-5 font-bold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {users?.map((user) => (
+                  <tr key={user.id} className="border-b border-border/60 hover:bg-muted/20 transition-colors group">
+                    <td className="p-5 font-semibold text-foreground">{user.name}</td>
+                    <td className="p-5 text-foreground/90 font-medium">{user.email}</td>
+                    <td className="p-5">
+                      <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${user.role === 'admin' ? 'bg-primary/10 text-primary border-primary/20' : 'bg-secondary text-muted-foreground border-border'}`}>
+                        {user.role || 'N/A'}
+                      </span>
+                    </td>
+                    <td className="p-5 text-muted-foreground font-medium">{new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td className="p-5 text-right flex justify-end gap-1.5">
+                      <button
+                        onClick={() => handleEditClick(user)}
+                        className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer"
+                        aria-label={`Edit ${user.name}`}
+                        data-testid={`edit-btn-${user.id}`}
+                      >
+                        <Pencil className="w-4.5 h-4.5" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (user.role !== 'admin') {
+                            setUserToDelete(user);
+                            setErrorMsg('');
+                          }
+                        }}
+                        disabled={user.role === 'admin'}
+                        className={`p-2 rounded-lg transition-colors ${user.role === 'admin' ? 'text-muted-foreground/30 cursor-not-allowed' : 'text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer'}`}
+                        aria-label={`Delete ${user.name}`}
+                        data-testid={`delete-btn-${user.id}`}
+                        title={user.role === 'admin' ? 'Cannot delete admin users' : `Delete ${user.name}`}
+                      >
+                        <Trash2 className="w-4.5 h-4.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {users?.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="p-8 text-center text-muted-foreground">No users found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Delete Confirmation Modal */}
+        <AnimatePresence>
+          {userToDelete && (
+            <div 
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+              data-testid="delete-modal-backdrop"
+              onClick={(e) => {
+                if (e.target === e.currentTarget && !isDeleting) {
+                  setUserToDelete(null);
+                  setErrorMsg('');
+                }
+              }}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden p-6"
+              >
+                <h3 className="text-xl font-bold mb-2 text-foreground">Delete User</h3>
+                <p className="text-muted-foreground text-sm mb-6 font-medium">
+                  Are you sure you want to delete <span className="text-foreground font-semibold">{userToDelete.name}</span>? This action cannot be undone.
+                </p>
+                
+                {errorMsg && (
+                  <div className="bg-destructive/10 border border-destructive/20 text-destructive p-3.5 rounded-xl text-sm mb-4 font-semibold">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <div className="flex justify-end gap-3">
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setUserToDelete(null);
+                      setErrorMsg('');
+                    }}
+                    disabled={isDeleting}
+                    className="text-foreground hover:bg-muted transition-colors cursor-pointer"
                   >
-                    <Pencil className="w-4 h-4" />
-                  </button>
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleDeleteConfirm}
+                    disabled={isDeleting}
+                    className="bg-destructive hover:bg-destructive/90 text-destructive-foreground min-w-[100px] cursor-pointer font-bold"
+                  >
+                    {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Delete'}
+                  </Button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {isModalOpen && (
+            <div 
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+              data-testid="modal-backdrop"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  setIsModalOpen(false);
+                  setUserToEdit(null);
+                  form.reset();
+                  setErrorMsg('');
+                }
+              }}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+              >
+                <div className="flex justify-between items-center p-6 border-b border-border">
+                  <h2 className="text-xl font-bold text-foreground">{userToEdit ? 'Edit User' : 'Create New User'}</h2>
                   <button
                     onClick={() => {
-                      if (user.role !== 'admin') {
-                        setUserToDelete(user);
-                        setErrorMsg('');
-                      }
+                      setIsModalOpen(false);
+                      setUserToEdit(null);
+                      form.reset();
                     }}
-                    disabled={user.role === 'admin'}
-                    className={`p-2 rounded-lg transition-colors ${user.role === 'admin' ? 'text-zinc-700 cursor-not-allowed' : 'text-zinc-500 hover:text-red-400 hover:bg-red-500/10 cursor-pointer'}`}
-                    aria-label={`Delete ${user.name}`}
-                    data-testid={`delete-btn-${user.id}`}
-                    title={user.role === 'admin' ? 'Cannot delete admin users' : `Delete ${user.name}`}
+                    className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer bg-secondary/80 hover:bg-secondary p-2 rounded-full border border-border"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <X className="w-5 h-5" />
                   </button>
-                </td>
-              </tr>
-            ))}
-            {users?.length === 0 && (
-              <tr>
-                <td colSpan={5} className="p-8 text-center text-zinc-500">No users found.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Delete Confirmation Modal */}
-      <AnimatePresence>
-        {userToDelete && (
-          <div 
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-            data-testid="delete-modal-backdrop"
-            onClick={(e) => {
-              if (e.target === e.currentTarget && !isDeleting) {
-                setUserToDelete(null);
-                setErrorMsg('');
-              }
-            }}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden p-6"
-            >
-              <h3 className="text-xl font-semibold mb-2">Delete User</h3>
-              <p className="text-zinc-400 text-sm mb-6">
-                Are you sure you want to delete <span className="text-white font-medium">{userToDelete.name}</span>? This action cannot be undone.
-              </p>
-              
-              {errorMsg && (
-                <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-lg text-sm mb-4">
-                  {errorMsg}
                 </div>
-              )}
 
-              <div className="flex justify-end gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setUserToDelete(null);
-                    setErrorMsg('');
-                  }}
-                  disabled={isDeleting}
-                  className="text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleDeleteConfirm}
-                  disabled={isDeleting}
-                  className="bg-red-600 hover:bg-red-700 text-white min-w-[100px] cursor-pointer"
-                >
-                  {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Delete'}
-                </Button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="p-6 flex flex-col gap-5">
+                    {errorMsg && (
+                      <div className="bg-destructive/10 border border-destructive/20 text-destructive p-4 rounded-xl text-sm font-semibold flex items-center gap-2">
+                        {errorMsg}
+                      </div>
+                    )}
+                    
+                    <FormField
+                      control={form.control as any}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold text-foreground/80 ml-1">Full Name</FormLabel>
+                          <FormControl>
+                            <Input {...field} className="bg-background/50 border-border rounded-xl px-4 py-3 text-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/10 transition-all placeholder:text-muted-foreground/50 h-auto" placeholder="John Doe" />
+                          </FormControl>
+                          <FormMessage className="text-xs text-destructive ml-1 mt-1 font-semibold" />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control as any}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold text-foreground/80 ml-1">Email Address</FormLabel>
+                          <FormControl>
+                            <Input {...field} type="email" className="bg-background/50 border-border rounded-xl px-4 py-3 text-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/10 transition-all placeholder:text-muted-foreground/50 h-auto" placeholder="john@example.com" />
+                          </FormControl>
+                          <FormMessage className="text-xs text-destructive ml-1 mt-1 font-semibold" />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control as any}
+                      name="role"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold text-foreground/80 ml-1">Role</FormLabel>
+                          <FormControl>
+                            <select 
+                              {...field} 
+                              className="w-full bg-background border border-border rounded-xl px-4 py-3 text-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/10 transition-all h-auto cursor-pointer font-semibold"
+                            >
+                              <option value="agent">Agent</option>
+                              <option value="admin">Admin</option>
+                            </select>
+                          </FormControl>
+                          <FormMessage className="text-xs text-destructive ml-1 mt-1 font-semibold" />
+                        </FormItem>
+                      )}
+                    />
 
-      <AnimatePresence>
-        {isModalOpen && (
-          <div 
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-            data-testid="modal-backdrop"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                setIsModalOpen(false);
-                setUserToEdit(null);
-                form.reset();
-                setErrorMsg('');
-              }
-            }}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
-            >
-              <div className="flex justify-between items-center p-6 border-b border-zinc-800">
-                <h2 className="text-xl font-semibold">{userToEdit ? 'Edit User' : 'Create New User'}</h2>
-                <button
-                  onClick={() => {
-                    setIsModalOpen(false);
-                    setUserToEdit(null);
-                    form.reset();
-                  }}
-                  className="text-zinc-400 hover:text-white transition-colors cursor-pointer bg-zinc-800/50 p-2 rounded-full hover:bg-zinc-800"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+                    <FormField
+                      control={form.control as any}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-semibold text-foreground/80 ml-1">Password</FormLabel>
+                          <FormControl>
+                            <Input {...field} type="password" className="bg-background/50 border-border rounded-xl px-4 py-3 text-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/10 transition-all placeholder:text-muted-foreground/50 h-auto" placeholder={userToEdit ? "Leave blank to keep current password" : "Minimum 8 characters"} />
+                          </FormControl>
+                          <FormMessage className="text-xs text-destructive ml-1 mt-1 font-semibold" />
+                        </FormItem>
+                      )}
+                    />
 
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="p-6 flex flex-col gap-5">
-                  {errorMsg && (
-                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-xl text-sm flex items-center gap-2">
-                      {errorMsg}
+                    <div className="mt-4 flex justify-end gap-3 pt-4 border-t border-border">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => {
+                          setIsModalOpen(false);
+                          setUserToEdit(null);
+                          form.reset();
+                          setErrorMsg('');
+                        }}
+                        className="px-5 py-2.5 rounded-xl font-bold text-foreground hover:bg-muted transition-colors cursor-pointer h-auto"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        disabled={form.formState.isSubmitting || isCreating}
+                        className="flex items-center justify-center min-w-[120px] gap-2 bg-primary hover:bg-primary/95 text-primary-foreground px-6 py-2.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm shadow-primary/10 h-auto"
+                      >
+                        {form.formState.isSubmitting || isCreating ? <Loader2 className="w-5 h-5 animate-spin" /> : (userToEdit ? 'Save Changes' : 'Create User')}
+                      </Button>
                     </div>
-                  )}
-                  
-                  <FormField
-                    control={form.control as any}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-zinc-300 ml-1">Full Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} className="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus-visible:outline-none focus-visible:border-indigo-500 focus-visible:ring-1 focus-visible:ring-indigo-500 transition-all placeholder:text-zinc-600 h-auto" placeholder="John Doe" />
-                        </FormControl>
-                        <FormMessage className="text-xs text-red-400 ml-1" />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control as any}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-zinc-300 ml-1">Email Address</FormLabel>
-                        <FormControl>
-                          <Input {...field} type="email" className="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus-visible:outline-none focus-visible:border-indigo-500 focus-visible:ring-1 focus-visible:ring-indigo-500 transition-all placeholder:text-zinc-600 h-auto" placeholder="john@example.com" />
-                        </FormControl>
-                        <FormMessage className="text-xs text-red-400 ml-1" />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control as any}
-                    name="role"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-zinc-300 ml-1">Role</FormLabel>
-                        <FormControl>
-                          <select 
-                            {...field} 
-                            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus-visible:outline-none focus-visible:border-indigo-500 focus-visible:ring-1 focus-visible:ring-indigo-500 transition-all h-auto cursor-pointer"
-                          >
-                            <option value="agent">Agent</option>
-                            <option value="admin">Admin</option>
-                          </select>
-                        </FormControl>
-                        <FormMessage className="text-xs text-red-400 ml-1" />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control as any}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-zinc-300 ml-1">Password</FormLabel>
-                        <FormControl>
-                          <Input {...field} type="password" className="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus-visible:outline-none focus-visible:border-indigo-500 focus-visible:ring-1 focus-visible:ring-indigo-500 transition-all placeholder:text-zinc-600 h-auto" placeholder={userToEdit ? "Leave blank to keep current password" : "Minimum 8 characters"} />
-                        </FormControl>
-                        <FormMessage className="text-xs text-red-400 ml-1" />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="mt-4 flex justify-end gap-3 pt-4 border-t border-zinc-800">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => {
-                        setIsModalOpen(false);
-                        setUserToEdit(null);
-                        form.reset();
-                        setErrorMsg('');
-                      }}
-                      className="px-5 py-2.5 rounded-xl font-medium text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer h-auto"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      type="submit"
-                      disabled={form.formState.isSubmitting || isCreating}
-                      className="flex items-center justify-center min-w-[120px] gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-lg shadow-indigo-900/20 h-auto"
-                    >
-                      {form.formState.isSubmitting || isCreating ? <Loader2 className="w-5 h-5 animate-spin" /> : (userToEdit ? 'Save Changes' : 'Create User')}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+                  </form>
+                </Form>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
       </main>
     </div>
   );

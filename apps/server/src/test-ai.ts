@@ -8,7 +8,7 @@ async function run() {
   try {
     console.log("Testing AI generation...");
     const { text } = await generateText({
-      model: google('gemini-2.5-flash'),
+      model: google('gemini-flash-latest'),
       prompt: "Reply with the word 'SUCCESS' if you can read this.",
     });
     console.log("AI Response:", text);

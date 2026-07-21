@@ -23,7 +23,7 @@ export async function classifyTicketJob(job: Job<ClassifyTicketData>) {
 
   try {
     const { text } = await generateText({
-      model: google('gemini-2.5-flash'),
+      model: google('gemini-flash-latest'),
       prompt: `Classify the following customer support ticket into exactly one of these categories: "technical", "refund", "renewal", or "general". Reply with just the category name in lowercase and nothing else.\n\nSubject: ${subject}\n\nBody:\n${bodyText}`,
     });
 
@@ -59,7 +59,7 @@ export async function classifyTicketJob(job: Job<ClassifyTicketData>) {
     let resolved = false;
     if (kbContent) {
       const { object: resolution } = await generateObject({
-        model: google('gemini-2.5-flash'),
+        model: google('gemini-flash-latest'),
         schema: z.object({
           canResolve: z.boolean(),
           response: z.string().nullable().describe('The message to send to the customer if it can be resolved'),
@@ -72,7 +72,7 @@ If the query is too complex, requires internal system access, or you simply cann
 
 CRITICAL INSTRUCTIONS FOR THE REPLY:
 - Address the customer by their first name: ${customerFirstName}
-- Sign the email with exactly: "Chandan Mahato"
+- Sign the email with exactly: "Support Team"
 - Ensure the tone is professional, empathetic, and customer-friendly.
 - Properly format the reply with clear paragraphs and spacing.
 

@@ -14,10 +14,14 @@ import { auth } from './lib/auth';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.set('trust proxy', true);
 app.use(helmet());
 const allowedOrigins = ["http://localhost:5173", "http://localhost:5174"];
 if (process.env.FRONTEND_URL) {
   allowedOrigins.push(process.env.FRONTEND_URL);
+}
+if (process.env.BETTER_AUTH_URL) {
+  allowedOrigins.push(process.env.BETTER_AUTH_URL);
 }
 
 app.use(cors({

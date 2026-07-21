@@ -10,7 +10,7 @@ export const startImapListener = async () => {
     return;
   }
 
-  const TEST_EMAIL = 'king007suraj@gmail.com';
+  const TEST_EMAIL = 'surajpal.enjay@gmail.com';
 
   const client = new ImapFlow({
     host: 'imap.gmail.com',
